@@ -109,14 +109,30 @@ public class TerminalBuffer {
 
     public void writeText(String text) {
         for (char c : text.toCharArray()) {
-            getCellAtCursorPosition().setCharacter(c, currentForeground, currentBackground, currentStyles);
-            advanceCursor(1, 0);
+            //testing for special characters
+            if (c == '\n') {
+                setCursorPosition(0, getCursorRow() + 1);
+            } else if (c == '\r') {
+                setCursorPosition(0, getCursorRow());
+            } else {
+                getCellAtCursorPosition().setCharacter(c, currentForeground, currentBackground, currentStyles);
+                advanceCursor(1, 0);
+            }
         }
     }
 
     //insert text, moving existing characters right
     public void insertText(String text) {
         for (char c : text.toCharArray()) {
+            //testing for special characters
+            if (c == '\n') {
+                setCursorPosition(0, getCursorRow() + 1);
+                continue;
+            }
+            if (c == '\r') {
+                setCursorPosition(0, getCursorRow());
+                continue;
+            }
             int originalCol = getCursorCol();
             int originalRow = getCursorRow();
 
@@ -228,7 +244,7 @@ public class TerminalBuffer {
         return result.toString();
     }
 
-    public String getScreenAndScrollAsString() {
+    public String getScreenAndScrollbackAsString() {
         int totalLines = scrollback.size() + height;
         // +1 for \n
         StringBuilder result = new StringBuilder(totalLines * (width + 1));
