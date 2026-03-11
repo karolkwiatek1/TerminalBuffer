@@ -136,6 +136,8 @@ public class TerminalBuffer {
             int originalCol = getCursorCol();
             int originalRow = getCursorRow();
 
+            int initialTopRow = topRow;
+
             Cell carry = new Cell();
             carry.setCharacter(c, currentForeground, currentBackground, currentStyles);
 
@@ -150,6 +152,12 @@ public class TerminalBuffer {
 
                 advanceCursor(1, 0);
             }
+
+            int scrolls = (topRow - initialTopRow + height) % height;
+
+            originalRow -= scrolls;
+            if (originalRow < 0) { originalRow = 0; };
+
 
             setCursorPosition(originalCol, originalRow);
             advanceCursor(1, 0);
